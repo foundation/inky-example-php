@@ -589,13 +589,16 @@ doesn't fit neatly under one example.
    answer the same way this file does, even if the answer is "no special
    wiring needed."
 
-3. **Node has no `build`, but does have `validate`/`migrate`.** The
-   WASM/Node binding does not expose `build` (no filesystem access from
-   WASM; a resolver-callback design is planned but not shipped). `validate`
-   and `migrate`/`migrateWithDetails` take a template string and never
-   touch disk, so they ARE exported and fully usable. A straight port of
-   02–05 and 08–10 is therefore not possible in Node today — every one of
-   them calls `build`. The Node port should:
+3. **Node has `build` since Inky 2.0.0-beta.13; the Node port was
+   written before that.** At the time, the WASM/Node binding did not
+   expose `build` (no filesystem access from WASM), only `validate` and
+   `migrate`/`migrateWithDetails`, which take a template string and never
+   touch disk. A straight port of 02–05 and 08–10 was therefore not
+   possible — every one of them calls `build`. The Node package now has
+   `build(html, { basePath | files, ... })`, which gives the files to the
+   WASM module, so a straight port is possible; the Node port has not been
+   moved to it yet. Until it is, the rule it was written to still
+   describes it. The Node port should:
    - Port 01, 06, and 07 against the WASM binding directly
      (`transform`/`validate`/`migrateWithDetails` are filesystem-free); for
      the build-dependent examples (02–05, 08–10), show the equivalent

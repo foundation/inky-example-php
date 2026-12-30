@@ -122,13 +122,14 @@ resolution rule; Stage C ports are expected to reproduce this same
 
 ## Known limitations
 
-- **Node/WASM has no pipeline binding.** `build`, `validate`, and
-  `migrate` aren't exposed over WASM (no filesystem access from that
-  target; a resolver-callback design is planned but unbuilt). The Node
-  Stage C port can only implement 01-quickstart (`transform`) as a direct
-  library-call port; everything else will shell out to the `inky` CLI
-  instead of calling a library API, and its examples will say so plainly.
-  This is documented in `SUITE.md`'s "Porting notes for Stage C" section.
+- **Node/WASM had no pipeline binding when this suite was written.**
+  `build` was not exposed over WASM (no filesystem access from that
+  target), so the Node Stage C port shells out to the `inky` CLI for its
+  build examples instead of calling a library API, and its examples say so
+  plainly. Since Inky 2.0.0-beta.13 the Node package has `build`
+  (`validate` and `migrate` were already there); the Node port has not
+  been moved to it yet. This is documented in `SUITE.md`'s "Porting notes
+  for Stage C" section.
 - **`<raw>` doesn't protect against the CSS inliner's own parse.** It
   protects unexpanded template tags from inky's component-transform HTML5
   parse, but CSS inlining runs a second, separate parse over that

@@ -76,6 +76,16 @@ check('no-layout html contains merged data value', str_contains($noLayoutResult-
 check('no-layout html contains compiled theme color (#123abc)', str_contains($noLayoutResult->html, '123abc'));
 check('no-layout html has no literal <link> tag surviving', !str_contains($noLayoutResult->html, '<link'));
 
+// --- 1c. No data: the tags are still filled in -----------------------------
+// render() always passes `data` to Inky::build, also when it is empty. A
+// missing value then prints nothing. Without the option the {{ name }} tag
+// would stay in the email as text.
+echo "1c. render with no data (no {{ }} tag is left as text)\n";
+$noDataResult = $renderer->render('templates/sample.inky');
+
+check('html with no data has no literal {{', !str_contains($noDataResult->html, '{{'));
+check('text with no data has no literal {{', !str_contains((string) $noDataResult->text, '{{'));
+
 // --- 2. Cache path: second render hits the cache ---------------------------
 echo "2. cache path (second render with cacheDir hits cache)\n";
 $cachingRenderer = new EmailRenderer($templateDir, $themePath, $cacheDir);

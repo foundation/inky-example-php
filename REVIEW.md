@@ -9,16 +9,14 @@ this becomes the porting contract.
 **This stage ends here — with your review, not a merge.** Nothing further
 happens (no Stage C ports) until you've looked this over.
 
-## How to run everything (3 commands)
+## How to run everything (2 commands)
 
 ```bash
-cd ../inky && cargo build -p inky-ffi --release   # build libinky once (skip if already built)
-cd ../inky-example-php
-composer install
-composer run verify   # runs all ten examples, writes dist/, checks every required marker
+composer install      # installs foundation/inky from Packagist
+composer run verify   # runs all eleven examples, writes dist/, checks every required marker
 ```
 
-You should see `NN-name: ok` for all ten. Run a single example directly
+You should see `NN-name: ok` for all eleven. Run a single example directly
 with `php examples/03-data-merge/run.php` if you want to poke at one in
 isolation; its output goes to `dist/03-data-merge/`.
 
@@ -60,6 +58,10 @@ tutorial, not just a script. In order of increasing sophistication:
   inky-first? Both orders run, both are timed, and they're proven to agree.
   Look at: the header comment in `newsletter.inky.twig` — it's written
   directly for a CMS integrator, not for someone learning Inky.
+- **11-howto-app** — the app from the "Inky with PHP" how-to page, added
+  after this review: the email project and the `EmailRenderer` class of
+  the page, as running code. Look at: `run.php` builds an email from a
+  file and an email from a string with the same renderer.
 
 ## Three decisions that want your taste
 
@@ -115,7 +117,7 @@ ship a self-contained `emails/` base-root tree (`emails/layouts/`,
 place of the `../../shared/...` traversals examples 01–08 still use. This
 models the recommended Total CMS integration shape more directly: one
 base_path a real app points its renderer at, root-relative throughout, no
-reach-back into a repo-level `shared/` folder. See `SUITE.md`'s "The ten
+reach-back into a repo-level `shared/` folder. See `SUITE.md`'s "The eleven
 examples" intro and the 09/10 sections for the exact layout and the
 resolution rule; Stage C ports are expected to reproduce this same
 `emails/` tree per capstone, not the `shared/` pattern.

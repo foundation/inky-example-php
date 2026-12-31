@@ -1,0 +1,8 @@
+<container>
+  <row>
+    <column>
+      <p class="text-center"><small>Northwind Coffee Co., 118 Roast St, Seattle, WA 98101<br>
+      <a href="{{ unsubscribe_url }}">Unsubscribe</a></small></p>
+    </column>
+  </row>
+</container>

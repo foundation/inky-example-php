@@ -6,24 +6,18 @@ declare(strict_types=1);
  * Shared bootstrap for every example's run.php.
  *
  * Loads the Composer autoloader (which pulls in the `foundation/inky`
- * binding via the path repository in composer.json) and provides
- * inky_example(), a tiny helper that gives each example a clean output
- * directory under dist/.
+ * package) and provides inky_example(), a tiny helper that gives each
+ * example a clean output directory under dist/.
  *
- * Runtime note (verified in Task 1 — see SUITE.md "Runtime requirements"):
- * composer installs foundation/inky as a SYMLINKED path repo
- * (vendor/foundation/inky -> ../../../inky/bindings/php). PHP resolves
- * __DIR__ / __FILE__ through that symlink to the binding's real location
- * before FfiDriver computes its relative "../../../../target/release"
- * lookup, so the auto-detected FfiDriver finds libinky.dylib without any
- * extra wiring here. No explicit driver construction is needed. If that
- * ever changes (e.g. a future driver resolves paths differently), wire it
- * explicitly here with:
+ * Runtime note (see SUITE.md "Runtime requirements"): the published
+ * package includes the Inky engine. The auto-detected FfiDriver finds it
+ * inside vendor/foundation/inky, so no driver is constructed here.
  *
- *   \Inky\Inky::setDriver(new \Inky\Driver\FfiDriver(
- *       __DIR__ . '/../inky/target/release/libinky.dylib',
- *       __DIR__ . '/../inky/bindings/php/stubs/inky.h',
- *   ));
+ * The same is true for a local Inky checkout (see README, "Run against a
+ * local Inky checkout"). Composer then installs foundation/inky as a
+ * symlink to ../inky/bindings/php. PHP resolves __DIR__ through that
+ * symlink, so FfiDriver finds libinky in ../inky/target/release. To use
+ * another library file, set the INKY_LIB_PATH environment variable.
  */
 
 require __DIR__ . '/vendor/autoload.php';

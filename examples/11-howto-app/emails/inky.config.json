@@ -1,0 +1,6 @@
+{
+  "src": "src/emails",
+  "dist": "dist",
+  "data": "data",
+  "plain_text": true
+}

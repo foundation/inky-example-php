@@ -1,0 +1,21 @@
+<layout src="../layouts/default.html" title="Your receipt for order {{ order.number }}" preheader="Order {{ order.number }}: {{ order.total }}">
+<row>
+  <column>
+    <h1>Thanks for your order, {{ customer.name }}</h1>
+    <p>Order {{ order.number }} is on its way.</p>
+    <data-table>
+      <thead>
+        <tr><th>Item</th><th class="text-right">Qty</th><th class="text-right">Price</th></tr>
+      </thead>
+      <tbody>
+        {% for item in order.items %}
+        <tr><td>{{ item.name }}</td><td class="text-right">{{ item.qty }}</td><td class="text-right">{{ item.price }}</td></tr>
+        {% endfor %}
+        <tr><td colspan="2" class="text-right"><strong>Total</strong></td><td class="text-right"><strong>{{ order.total }}</strong></td></tr>
+      </tbody>
+    </data-table>
+    {% if order.tracking_url %}
+    <button href="{{ order.tracking_url }}">Track the parcel</button>
+    {% endif %}
+  </column>
+</row>

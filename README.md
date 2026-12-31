@@ -1,11 +1,12 @@
 # Inky Example Suite: PHP
 
-Ten runnable, numbered examples showing how to use the [Inky](https://github.com/foundation/inky)
+Eleven runnable, numbered examples showing how to use the [Inky](https://github.com/foundation/inky)
 email framework from PHP, via the `foundation/inky` binding — from the
 smallest possible transform up to a transactional-email capstone and a
-Twig/Total-CMS integration.
+Twig/Total-CMS integration. The last example is the app from the
+[Inky with PHP](https://github.com/foundation/inky/blob/develop/docs/php.md) how-to page.
 
-This is the reference implementation for the suite: the same ten examples,
+This is the reference implementation for the suite: the same eleven examples,
 against the same required output markers, are ported unchanged to Node,
 Python, Ruby, and Go in Stage C. See [`SUITE.md`](SUITE.md) for the full,
 language-neutral porting spec.
@@ -15,30 +16,35 @@ language-neutral porting spec.
 ## Requirements
 
 - PHP >= 8.1 with the `ffi` extension enabled
-- A Rust toolchain, to build the `libinky` shared library:
-  ```bash
-  cd ../inky && cargo build -p inky-ffi --release
-  ```
-  (this repo must be checked out as a sibling of `inky/` — Composer's path
-  repository and the binding's dylib lookup both assume that layout)
-- Composer, to pull in the `foundation/inky` binding via a local path
-  repository pointing at `../inky/bindings/php`
+- Composer, to install the `foundation/inky` package from Packagist. The
+  package includes the Inky engine for macOS, Linux and Windows, so there
+  is nothing to compile.
 - `twig/twig` (pulled in automatically by Composer) — used only by example 10
+
+You do not need a checkout of Inky and you do not need Rust.
 
 ## 60-second quick start
 
 ```bash
-cd ../inky && cargo build -p inky-ffi --release   # build libinky once
-cd ../inky-example-php
-composer install                                  # pulls in foundation/inky via the path repo
-# (in your own project, install from Packagist instead: composer require foundation/inky)
-composer run examples                             # runs every examples/*/run.php, writes dist/
-composer run verify                               # same, plus greps every output for its required markers
+git clone https://github.com/foundation/inky-example-php.git
+cd inky-example-php
+composer install          # installs foundation/inky from Packagist
+composer run examples     # runs every examples/*/run.php, writes dist/
+composer run verify       # same, plus greps every output for its required markers
 ```
 
-`composer run verify` prints `ok` for all ten examples. Output lands in `dist/NN-name/` (gitignored).
+`composer run verify` prints `ok` for all eleven examples. Output lands in `dist/NN-name/` (gitignored).
 
-## The ten examples
+In your own project, install the package with this command:
+
+```bash
+composer require "foundation/inky:^2.0@beta"
+```
+
+Inky 2 is in beta. Composer installs only stable versions unless you name
+the beta, so the command needs `@beta` until 2.0 is final.
+
+## The eleven examples
 
 | # | Name | Teaches |
 |---|------|---------|
@@ -52,6 +58,7 @@ composer run verify                               # same, plus greps every outpu
 | [08-outlook-hybrid](examples/08-outlook-hybrid) | outlook-hybrid | Building for Outlook desktop: hybrid column layout, bulletproof VML buttons, `<outlook>`/`<not-outlook>` branching. |
 | [09-transactional](examples/09-transactional) | transactional (capstone) | A real three-email transactional set (welcome, receipt, password reset) built through `EmailRenderer`, a small production-shaped service class. |
 | [10-twig-cms](examples/10-twig-cms) | twig-cms | Integrating Inky into a Twig-based CMS: both valid processing orders, timed, plus the one `<raw>` rule that makes the fast path safe. |
+| [11-howto-app](examples/11-howto-app) | howto-app | The app from the [Inky with PHP](https://github.com/foundation/inky/blob/develop/docs/php.md) how-to page: one theme, one layout, a file for each email, and the page's `EmailRenderer` class, with an email from a file and an email from a string. |
 
 Run any single example directly, e.g. `php examples/03-data-merge/run.php` —
 every `run.php` is a self-contained, top-to-bottom tutorial with comments at
@@ -69,10 +76,28 @@ proven to agree — see that example's `run.php` and
 one `<raw>`-plus-`inline_css: false` rule that makes the faster,
 build-once-per-template order safe.
 
+## Run against a local Inky checkout
+
+This is for work on Inky itself. `composer.local.json` installs the
+binding from a checkout of Inky at `../inky`, as a symlink, in place of
+the published package. Build the engine in that checkout first:
+
+```bash
+(cd ../inky && cargo build -p inky-ffi --release)   # builds libinky
+COMPOSER=composer.local.json composer install      # vendor/foundation/inky -> ../inky/bindings/php
+composer run verify
+```
+
+The binding finds `libinky` in `../inky/target/release` by itself. To use
+another library file, set `INKY_LIB_PATH` to its path.
+
+To go back to the published package, run `composer install`.
+
 ## Layout
 
 ```
-composer.json         path repo -> ../inky/bindings/php; twig/twig; scripts
+composer.json          foundation/inky from Packagist; twig/twig; scripts
+composer.local.json    the same, with foundation/inky from a local checkout at ../inky
 bootstrap.php          autoload + inky_example() dist-dir helper, shared by every run.php
 SUITE.md               language-neutral porting spec (the Stage C contract)
 REVIEW.md              guide for reviewing this suite: how to run it, what to look at
@@ -89,5 +114,6 @@ send.php               multipart send demo reading example 05's output
 - [`SUITE.md`](SUITE.md) — this suite's language-neutral porting spec (the Stage C contract)
 - [`REVIEW.md`](REVIEW.md) — guide for reviewing this suite
 - [Getting Started](https://github.com/foundation/inky/blob/develop/docs/getting-started.md)
+- [Inky with PHP](https://github.com/foundation/inky/blob/develop/docs/php.md)
 - [Component Reference](https://github.com/foundation/inky/blob/develop/docs/components.md)
 - [Language Bindings](https://github.com/foundation/inky/blob/develop/docs/bindings.md)

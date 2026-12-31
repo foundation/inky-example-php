@@ -28,6 +28,10 @@ final class EmailRenderer
      * Twig-compatible syntax). Warnings go to STDERR; failures throw
      * \Inky\BuildException (warnings attached).
      *
+     * `data` is always passed, also when $data is empty. Inky fills in the
+     * {{ }} tags only when the options have `data`. Without the option an
+     * email with no data keeps its tags as text.
+     *
      * Note: a cache HIT below returns early with an empty $warnings array
      * — it never re-runs Inky::build(), so it has nothing to report.
      * Warnings are only ever surfaced on the build that originally produced
@@ -48,9 +52,7 @@ final class EmailRenderer
         $source = $this->injectThemeLink($source, $themeHref);
 
         $options = array_merge(['plain_text' => true], $options);
-        if ($data !== []) {
-            $options['data'] = $data;
-        }
+        $options['data'] = $data;
 
         $cachePath = null;
         if ($this->cacheDir !== null) {

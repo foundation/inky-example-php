@@ -26,15 +26,16 @@ require __DIR__ . '/../../bootstrap.php';
 $dist = inky_example('10-twig-cms');
 $emailsDir = __DIR__ . '/emails';
 
-// This is trusted, already-authored template content, not user input, so
-// autoescape is off — matching how inky's own `data` merge behaves (no
-// HTML escaping). It also keeps the two orders comparable: the SAME Twig
-// environment renders in both orders, so whatever escaping policy is
-// chosen applies identically either way; only the ORDER of Twig vs. inky
-// differs between them.
+// Autoescape is on, which is Twig's default: every {{ value }} is escaped
+// for HTML. Inky's own `data` merge does the same, so a name that a person
+// typed cannot add markup in either engine. Use `|raw` only where the
+// template inserts HTML that your own code made. This template has no such
+// value. The SAME Twig environment renders in both orders, so the escaping
+// is identical either way; only the ORDER of Twig vs. inky differs between
+// them.
 $twig = new \Twig\Environment(
     new \Twig\Loader\FilesystemLoader($emailsDir),
-    ['autoescape' => false],
+    ['autoescape' => 'html'],
 );
 
 // Genuinely Twig-only: inky's own `data` merge (MiniJinja) has no

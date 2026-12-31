@@ -1,0 +1,9 @@
+<layout src="../layouts/default.html" title="Welcome to Northwind Coffee" preheader="Confirm your email and we roast your first bag.">
+<row>
+  <column>
+    <h1>Welcome, {{ customer.name }}!</h1>
+    <p>Your {{ plan }} subscription is confirmed. We roast your first bag this week.</p>
+    <button href="{{ confirm_url }}">Confirm my email</button>
+    <p>Questions? Reply to this email. A person on the roasting team reads every one.</p>
+  </column>
+</row>

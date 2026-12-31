@@ -104,6 +104,12 @@
   macros, template inheritance. The `loyalty_badge` filter below
   (registered in PHP, in run.php) is a genuinely Twig-only feature — inky's
   `data` merge has no mechanism for user-registered filters at all.
+
+  ESCAPING: both engines escape every value for HTML. Twig runs with
+  autoescape on (see run.php), and inky's `data` merge escapes too. So a
+  name that a person typed cannot add markup, whichever engine fills it in.
+  Twig's `|raw` and inky's `| safe` are only for HTML that your own code
+  made. This template needs neither.
 #}
 <layout src="layouts/main.html" title="This week at Northwind Coffee">
 <link rel="stylesheet" href="themes/northwind.scss">

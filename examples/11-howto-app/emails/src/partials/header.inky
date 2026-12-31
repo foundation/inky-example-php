@@ -1,0 +1,8 @@
+<container>
+  <spacer height="24"></spacer>
+  <row>
+    <column>
+      <img src="https://northwindcoffee.example/logo.png" alt="Northwind Coffee" width="160">
+    </column>
+  </row>
+</container>

@@ -4,7 +4,7 @@ This is the **language-neutral porting contract** for the Inky example suite.
 It names, per example: what it teaches, which API surface it exercises, and
 the REQUIRED OUTPUT MARKERS — grep-able strings in `dist/NN-name/` that
 `composer run verify` (or the equivalent in each ported language) checks for.
-Stage C ports (Node, Python, Ruby, Go) implement the same ten examples
+Stage C ports (Node, Python, Ruby, Go) implement the same eleven examples
 against this spec and verify with the same markers, so a marker's exact
 string is normative across languages; only the API-call syntax differs per
 language.
@@ -13,7 +13,8 @@ Every example lives in `examples/NN-name/`, ships a `run.php` (the tutorial)
 and a `verify.php` (the smoke test), and writes its output to
 `dist/NN-name/`. `src/EmailRenderer.php` is the small production-shaped
 renderer used by example 09 (example 10 mirrors its shell-caching idea by
-hand, without calling it directly).
+hand, without calling it directly). Example 11 has its own renderer class,
+the one of the how-to page, inside its own folder.
 
 **Two coexisting fixture conventions, on purpose:**
 
@@ -44,7 +45,10 @@ the simple shared-fixture pattern (adjusted for that port's own
 copied `emails/` base-root tree, not a reference back into a shared
 directory.
 
-## The ten examples
+Example 11 follows neither convention. It is the app of the how-to page,
+so it keeps the folder layout of that page. See its section below.
+
+## The eleven examples
 
 | # | Name | Teaches | API surface | Required output markers |
 |---|------|---------|-------------|------------------------|
@@ -58,6 +62,7 @@ directory.
 | 08 | outlook-hybrid | hybrid mode, bulletproof buttons, `<outlook>` | `build` + `hybrid` + `bulletproof_buttons` | `<!--[if mso]>`, `v:roundrect` |
 | 09 | transactional (capstone) | real 3-email set on a self-contained `emails/` base-root tree via EmailRenderer | `EmailRenderer` | welcome/receipt/reset .html+.txt, receipt totals row, zero warnings |
 | 10 | twig-cms | BOTH Twig orders + timing | Twig + `build`; `build` once + Twig per-recipient | both outputs byte-equal, timing lines, `<raw>` teaching comment |
+| 11 | howto-app | the app of the how-to page: one theme, one layout, a file for each email | the page's `EmailRenderer` (`render`, `renderBody`) | no `{{`/`{%` left, order number + item + title in receipt, customer name in welcome, non-empty .txt, theme color, unsubscribe link in campaign |
 
 Per-example detail sections (inputs, exact marker strings, notes) are filled
 in by the task that builds each example.
@@ -291,7 +296,7 @@ equal and non-zero.
 base-root template directory (mirroring the tree a real CMS integration
 would ship), per-email JSON data, and a build-shell cache.
 
-**Structure — the self-contained `emails/` base-root tree** (see "The ten
+**Structure — the self-contained `emails/` base-root tree** (see "The eleven
 examples" intro above for why this capstone differs from 01–08):
 
 ```
@@ -332,6 +337,11 @@ engine behavior documented in "Runtime requirements" §2 below for
 `shared/` and 01–08 (`base_path` is always the original call-site value,
 never re-derived per file); the capstones just apply it to a shallower,
 self-contained tree instead of a shared one two levels up.
+
+**The `data` rule:** `EmailRenderer::render()` always passes the `data`
+option to `build`, also when the data is empty. Inky fills in the `{{ }}`
+tags only when the options have `data`. Without the option an email with
+no data keeps its tags as text. Every port's renderer does the same.
 
 **API surface:** `EmailRenderer` (`src/EmailRenderer.php`). Constructed
 with `templateDir` = `examples/09-transactional/emails` (which doubles as
@@ -377,11 +387,13 @@ path (build once, render per recipient) safe.
 family; ports substitute the closest Jinja-family engine (Python: Jinja2,
 Ruby: Liquid, Go: pongo2, Node: nunjucks), preserving delimiters, filter
 pipes, whitespace-control dashes, one host-registered custom filter, and
-autoescape-off semantics. The directory stays `10-twig-cms`; the template
-extension follows the engine.
+autoescape on. Inky's own `data` merge escapes every value for HTML, so
+the engine does the same; its raw filter (Twig: `|raw`) is only for HTML
+that the app's own code made. The directory stays `10-twig-cms`; the
+template extension follows the engine.
 
 **Structure — the self-contained `emails/` base-root tree** (same
-convention as 09-transactional — see "The ten examples" intro above for
+convention as 09-transactional — see "The eleven examples" intro above for
 why the capstones differ from 01–08):
 
 ```
@@ -466,37 +478,103 @@ the example itself:
    orders with different (but rendering-insignificant, per inky-core's own
    comment on `break_long_lines`) whitespace between rows.
 
+### 11 — howto-app
+
+**Teaches:** the app of the [Inky with PHP](https://github.com/foundation/inky/blob/develop/docs/php.md) how-to page, as
+running code. A reader who comes from the page finds the same files here:
+one theme, one layout, two partials, one file for each email, and the
+renderer class of the page.
+
+**Structure:** the folder layout of the page, inside the example folder:
+
+```
+examples/11-howto-app/
+├── emails/                                     <- the email project of the page
+│   ├── inky.config.json
+│   ├── data/welcome.json, receipt.json         <- sample data, one file for each email
+│   └── src/
+│       ├── emails/welcome.inky, receipt.inky   <- this folder is the base_path
+│       ├── layouts/default.html
+│       ├── partials/header.inky, footer.inky
+│       └── styles/theme.scss
+└── src/Mail/EmailRenderer.php                  <- the renderer class of the page
+```
+
+Every path in a template is relative to `emails/src/emails`, the folder
+given to `build`. So the layout is `../layouts/default.html` in every
+file, also in a partial. This is the same engine rule as in "Runtime
+requirements" §2 below.
+
+**Inputs:** `welcome.inky` and `receipt.inky`, each with its sample data
+in `emails/data/`, and one short body as a string in `run.php`. The files
+under `emails/` are copies of the files on the page. Change them only
+together with the page.
+
+**API surface:** the `EmailRenderer` class of the page
+(`App\Mail\EmailRenderer`), exactly as the page prints it. It is a
+different class from the suite's `src/EmailRenderer.php` of example 09, so
+it lives in the example folder and `run.php` loads it from there.
+`render($name, $data)` builds an email that is a file.
+`renderBody($body, $title, $data)` puts the layout around a body that is
+a string. Both pass `data` always, and `plain_text: true`.
+
+**Ports:** each port follows the how-to page of its own language and uses
+the renderer of that page. The folder name `11-howto-app`, the files
+under `emails/` and the markers are the same in every port.
+
+**Output:** `welcome.html` + `.txt`, `receipt.html` + `.txt`, and
+`campaign.html` (the email from a string).
+
+**Required output markers:** neither `welcome.html` nor `receipt.html`
+contains `{{` or `{%`; `receipt.html` contains `NW-20931`,
+`Sumatra Mandheling` and `<title>Your receipt for order NW-20931</title>`;
+`welcome.html` contains `Priya Patel`; both `.txt` files are non-empty;
+both html files contain the theme color `#6f4e37`; `campaign.html`
+contains the footer's unsubscribe link (the `unsubscribe_url` value given
+to `renderBody`).
+
 ## Runtime requirements
 
 Two environment questions were verified empirically in Task 1 (infrastructure).
 Both are load-bearing for every example and every Stage C port should
 re-verify the equivalent behavior in its own binding/runtime.
 
-### 1. Does the composer path-repo symlink break the FFI dylib lookup?
+### 1. How does the binding find the Inky engine?
 
-**No — no special wiring was needed.** `composer.json` installs
-`foundation/inky` as a **symlinked path repository**
+**No special wiring is needed, in both setups.**
+
+**The published package (the default).** `composer.json` requires
+`foundation/inky` from Packagist, as `"^2.0@beta"` while Inky 2 is in
+beta. The package includes the engine for macOS, Linux and Windows in its
+`lib/` folder, and `Inky\Driver\FfiDriver::findLibrary()` looks there
+first. So `\Inky\Inky::version()` succeeds immediately after
+`composer install`, with no Inky checkout and no Rust.
+
+**A local Inky checkout.** `composer.local.json` (see the README, "Run
+against a local Inky checkout") installs `foundation/inky` as a
+**symlinked path repository**
 (`vendor/foundation/inky -> ../../../inky/bindings/php`, per
-`{"options": {"symlink": true}}`). `Inky\Driver\FfiDriver::findLibrary()`
-locates `libinky.dylib` via a path relative to its own `__DIR__`
+`{"options": {"symlink": true}}`). A checkout has no `lib/` folder, so
+`findLibrary()` goes on to a path relative to its own `__DIR__`
 (`__DIR__ . '/../../../../target/release/{name}'`).
 
 Empirically, PHP resolves `__DIR__`/`__FILE__` through symlinks to the
 file's real, underlying location before that relative traversal runs
 (confirmed via `ReflectionClass::getFileName()`, which reports the real
-path `/Users/joeworkman/Developer/inky/bindings/php/src/Driver/FfiDriver.php`,
-not the symlinked `vendor/...` path). So the existing relative lookup finds
-`../inky/target/release/libinky.dylib` correctly with zero changes, and
-`\Inky\Inky::version()` succeeds immediately after `composer install`
-with no explicit driver construction. `bootstrap.php` documents this and
-leaves a commented `Inky::setDriver(new FfiDriver(...))` snippet in case a
-future driver or platform breaks that assumption.
+path `../inky/bindings/php/src/Driver/FfiDriver.php` inside the checkout,
+not the symlinked `vendor/...` path). So the relative lookup finds
+`../inky/target/release/libinky.dylib` correctly with zero changes, and no
+explicit driver construction is needed. `bootstrap.php` documents this.
+To use another library file, set the `INKY_LIB_PATH` environment
+variable to its path. `findLibrary()` reads it before everything else.
 
-One unrelated composer fix was required: the path-repo package resolves to
+One composer detail of the local setup: the path-repo package resolves to
 `dev-develop`, which fails composer's default `minimum-stability: stable`
-check. `composer.json` sets `"minimum-stability": "dev"` and
+check. `composer.local.json` sets `"minimum-stability": "dev"` and
 `"prefer-stable": true` (the latter keeps `twig/twig` on a stable release).
-This is a composer-resolution detail, not a dylib-lookup workaround.
+This is a composer-resolution detail, not a dylib-lookup workaround. The
+default `composer.json` needs neither setting: the `@beta` flag on the
+one requirement is enough.
 
 ### 2. Do relative traversals resolve from an `examples/NN-name/` base_path?
 
@@ -583,9 +661,10 @@ doesn't fit neatly under one example.
    `npm link`) break the binding's dylib lookup the way a symlinked
    Composer path repo could have but didn't (see "Runtime requirements"
    §1)? (b) does the language's default dependency-stability policy need
-   an equivalent to this repo's `minimum-stability: dev` /
-   `prefer-stable: true` (a pure resolver artifact of depending on a
-   `dev-*` local package — nothing to do with the dylib)? Document the
+   an equivalent to the `minimum-stability: dev` /
+   `prefer-stable: true` of this repo's `composer.local.json` (a pure
+   resolver artifact of depending on a `dev-*` local package — nothing to
+   do with the dylib)? Document the
    answer the same way this file does, even if the answer is "no special
    wiring needed."
 

@@ -1,0 +1,13 @@
+{
+  "customer": { "name": "Priya Patel" },
+  "order": {
+    "number": "NW-20931",
+    "total": "$50.50",
+    "tracking_url": "https://northwindcoffee.example/track/NW-20931",
+    "items": [
+      { "name": "Sumatra Mandheling, 12 oz", "qty": 2, "price": "$32.00" },
+      { "name": "Kenya AA, 12 oz", "qty": 1, "price": "$18.50" }
+    ]
+  },
+  "unsubscribe_url": "https://northwindcoffee.example/unsubscribe/abc123"
+}

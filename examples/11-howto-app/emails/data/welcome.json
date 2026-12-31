@@ -1,0 +1,6 @@
+{
+  "customer": { "name": "Priya Patel" },
+  "plan": "Monthly",
+  "confirm_url": "https://northwindcoffee.example/confirm/abc123",
+  "unsubscribe_url": "https://northwindcoffee.example/unsubscribe/abc123"
+}
